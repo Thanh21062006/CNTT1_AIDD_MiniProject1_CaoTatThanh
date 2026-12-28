@@ -1,5 +1,5 @@
 const { readData, writeData } = require('./store');
-const { today, addDays, formatDate } = require('./dates');
+const { today, addDays, daysBetween, formatDate } = require('./dates');
 
 /**
  * Chuẩn hóa mã định danh (bỏ khoảng trắng hai đầu, viết hoa).
@@ -108,6 +108,35 @@ function borrowBook(bookInput, readerInput) {
   };
 }
 
+/**
+ * Trả sách theo mã phiếu mượn, ghi nhận ngày trả và số ngày trễ nếu có.
+ */
+function returnBook(loanInput) {
+  const rawLoan = String(loanInput || '').trim();
+  if (!rawLoan) {
+    return { code: 1, errors: ['Cách dùng: node src/app.js return <mã phiếu>'] };
+  }
+
+  const loans = readData('loans');
+  const loan = loans.find((l) => l.code === normalizeCode(rawLoan));
+  if (!loan) return { code: 1, errors: [`Không có phiếu ${rawLoan}`] };
+
+  if (loan.return_date !== null) {
+    return { code: 1, errors: [`Phiếu ${loan.code} đã trả ngày ${formatDate(loan.return_date)}`] };
+  }
+
+  const now = today();
+  loan.return_date = now;
+  writeData('loans', loans);
+
+  const lateDays = daysBetween(loan.due_date, now);
+  const suffix = lateDays > 0 ? ` (trễ ${lateDays} ngày)` : '';
+  return {
+    code: 0,
+    lines: [`Đã trả phiếu ${loan.code}: ${loan.book} của ${loan.reader}${suffix}`],
+  };
+}
+
 module.exports = {
   normalizeCode,
   unaccentText,
@@ -116,4 +145,5 @@ module.exports = {
   listBooks,
   nextLoanCode,
   borrowBook,
+  returnBook,
 };
