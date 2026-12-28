@@ -137,6 +137,27 @@ function returnBook(loanInput) {
   };
 }
 
+/**
+ * Liệt kê các phiếu chưa trả đã quá hạn, sắp xếp theo hạn sớm trước rồi theo mã phiếu.
+ */
+function listOverdue() {
+  const now = today();
+  const overdueLoans = readData('loans')
+    .filter((l) => l.return_date === null && l.due_date < now)
+    .sort((a, b) => a.due_date.localeCompare(b.due_date) || a.code.localeCompare(b.code));
+
+  if (!overdueLoans.length) {
+    return { code: 0, lines: ['Không có phiếu quá hạn'] };
+  }
+
+  return {
+    code: 0,
+    lines: overdueLoans.map(
+      (l) => `${l.code} | ${l.book} | ${l.reader} | hạn ${formatDate(l.due_date)} | trễ ${daysBetween(l.due_date, now)} ngày`
+    ),
+  };
+}
+
 module.exports = {
   normalizeCode,
   unaccentText,
@@ -146,4 +167,5 @@ module.exports = {
   nextLoanCode,
   borrowBook,
   returnBook,
+  listOverdue,
 };
