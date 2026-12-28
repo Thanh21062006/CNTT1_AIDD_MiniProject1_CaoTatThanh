@@ -8,13 +8,14 @@ const USAGE = [
   '  node src/app.js overdue                         phiếu quá hạn chưa trả',
 ];
 
-const { listBooks } = require('./library');
+const { listBooks, borrowBook } = require('./library');
 
 // Chạy một lệnh. params: mảng chữ sau "node src/app.js", ví dụ ['borrow', 'S03', 'BD05'].
 // Trả { code: mã thoát, lines: các dòng in ra màn hình (console.log), errors: các dòng báo lỗi (console.error) }.
 function run(params) {
-  const [cmd] = params || [];
+  const [cmd, ...args] = params || [];
   if (cmd === 'books') return listBooks();
+  if (cmd === 'borrow') return borrowBook(args[0], args[1]);
   return { code: 1, errors: USAGE };
 }
 
