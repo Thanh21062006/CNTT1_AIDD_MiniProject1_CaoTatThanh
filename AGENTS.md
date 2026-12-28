@@ -5,6 +5,7 @@
 - Chạy bộ test hợp đồng: `npm test`
 - Chạy thử app trên bản sao dữ liệu: `node scripts/try.js books`
 - Chạy thử nhiều lệnh nối tiếp: `node scripts/try.js borrow S03 BD05 + books`
+- Tìm sách theo từ khóa không dấu: `node scripts/try.js find mang`
 - Chạy trực tiếp app: `node src/app.js`
 
 ## Cấu trúc thư mục

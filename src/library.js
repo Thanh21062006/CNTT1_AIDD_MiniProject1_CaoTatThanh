@@ -158,6 +158,32 @@ function listOverdue() {
   };
 }
 
+/**
+ * Tìm sách theo từ khóa không dấu, không phân biệt hoa thường trên tên sách và tác giả.
+ */
+function findBooks(rawKeyword) {
+  const keyword = String(rawKeyword || '').trim();
+  if (!keyword) {
+    return { code: 1, errors: ['Cách dùng: node src/app.js find <từ khóa>'] };
+  }
+
+  const normalizedQuery = unaccentText(keyword);
+  const books = readData('books');
+  const loans = readData('loans');
+  const matched = books.filter(
+    (b) => unaccentText(b.name).includes(normalizedQuery) || unaccentText(b.author).includes(normalizedQuery)
+  );
+
+  if (!matched.length) {
+    return { code: 0, lines: [`Không tìm thấy sách với từ khóa "${keyword}"`] };
+  }
+
+  return {
+    code: 0,
+    lines: matched.map((b) => formatBookLine(b, loans)),
+  };
+}
+
 module.exports = {
   normalizeCode,
   unaccentText,
@@ -168,4 +194,5 @@ module.exports = {
   borrowBook,
   returnBook,
   listOverdue,
+  findBooks,
 };
